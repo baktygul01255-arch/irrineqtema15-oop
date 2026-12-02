@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Весы наклоняются · Иррациональные неравенства · А</title>
+<style>
+:root{--bg:#f3f7fb;--card:#fff;--ink:#1f2d3d;--blue:#2d6cdf;--green:#2e9e5b;--orange:#f08a24;--soft:#e6eefb}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:22px}
+.wrap{max-width:820px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:20px;padding:20px;box-shadow:0 2px 10px #0001;margin-bottom:16px}
+h1{font-size:34px;margin:6px 0}h2{font-size:28px;margin:4px 0 12px}
+button{font:inherit;border:none;border-radius:16px;padding:16px 22px;margin:6px;cursor:pointer;background:var(--blue);color:#fff;min-width:140px;min-height:64px}
+button:hover{filter:brightness(1.08)}button:focus{outline:4px solid #ffd54a}
+button.alt{background:#fff;color:var(--ink);border:3px solid var(--blue)}
+button.big{font-size:30px;min-width:220px;min-height:110px}
+button.ok{background:var(--green)}button.soft{background:var(--soft);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center}
+.msg{min-height:56px;font-size:26px;text-align:center;margin:10px 0;font-weight:600}
+.good{color:var(--green)}.try{color:var(--orange)}
+.stars{font-size:32px;text-align:center;letter-spacing:4px}
+.emoji{font-size:90px;text-align:center;line-height:1.1}
+.prog{height:16px;background:var(--soft);border-radius:8px;overflow:hidden;margin:8px 0}
+.prog>i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+table{border-collapse:collapse;width:100%;font-size:19px}td,th{border:2px solid #cbd7ea;padding:8px;text-align:center}
+input[type=text],input[type=number]{font:inherit;padding:12px;border:3px solid var(--blue);border-radius:12px;width:180px;text-align:center}
+.small{font-size:17px;color:#51627a}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#balloon{font-size:130px;transition:transform .25s;display:inline-block}
+.hint{background:#fff8e1;border-radius:12px;padding:10px;font-size:20px}
+@media print{.top,button,.small,#rep ~ *{display:none!important}body{background:#fff;font-size:16px}.card{box-shadow:none}.card:not(#rep){display:none}input,select{border:none!important}}</style></head><body><div class="wrap">
+<div class="top"><h1>⚖️ Весы наклоняются · А</h1><div><button class="soft" onclick="home()">🏠 Меню</button><button class="soft" id="vc" onclick="toggleVoice()">🗣️ Озвучка вкл.</button><button class="soft" onclick="glossary()">📖 Словарик</button><button class="soft" id="snd" onclick="toggleSound()">🔇 Звуки выкл.</button></div></div>
+<div id="app"></div>
+<p class="small">Тут нельзя проиграть. Кнопка «🔊 Прочитать» читает текст вслух; озвучку можно выключить вверху. Ошибся — попробуй ещё раз. Подсказка всегда рядом.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);const app=$('app');
+let sound=false,stars=0,AC;
+function beep(f,d=0.15){if(!sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;g.gain.value=0.08;o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function toggleSound(){sound=!sound;$('snd').textContent=sound?'🔊 Звуки вкл.':'🔇 Звуки выкл.';beep(660)}
+const praise=['Молодец!','Отлично!','Правильно!','Супер!','Здорово!'];
+const rp=()=>praise[Math.floor(Math.random()*praise.length)];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function starsHTML(){return '⭐'.repeat(stars)||'☆'}
+
+let voice=true;
+function say(t){if(!voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,' ').replace(/[₁₂]/g,m=>m=='₁'?' один':' два').replace(/\*/g,' умножить на ').replace(/=/g,' равно '));u.lang='ru-RU';u.rate=0.85;const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith('ru'));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function sayNow(t){const o=voice;voice=true;say(t);voice=o}
+function toggleVoice(){voice=!voice;$('vc').textContent=voice?'🗣️ Озвучка вкл.':'🗣️ Озвучка выкл.';if(voice)say('Озвучка включена');else if('speechSynthesis' in window)speechSynthesis.cancel()}
+function rb(t){return `<button class="soft" onclick="sayNow(this.dataset.t)" data-t="${t.replace(/"/g,'&quot;').replace(/<[^>]+>/g,' ')}">🔊 Прочитать</button>`}
+let lessonKey,lessonI,lessonNext;
+function lesson(k,next){lessonKey=k;lessonI=0;lessonNext=next;showLesson()}
+function showLesson(){const L=LESSONS[lessonKey],x=L[lessonI];
+app.innerHTML=`<div class="card"><div class="prog"><i style="width:${(lessonI+1)/L.length*100}%"></i></div><div class="emoji">${x.e}</div><h2 style="text-align:center">${x.t}</h2><p style="text-align:center;font-size:26px">${x.x}</p>
+<div class="row">${rb(x.t+'. '+x.x)}</div>
+<div class="row">${lessonI>0?'<button class="alt" onclick="lessonI--;showLesson()">⬅ Назад</button>':''}
+${lessonI<L.length-1?'<button class="ok" onclick="lessonI++;showLesson()">Дальше ➜</button>':'<button class="ok" onclick="'+lessonNext+'">🎮 Играть!</button>'}</div></div>`;say(x.t+'. '+x.x)}
+function confetti(){const c=document.createElement('canvas');c.width=innerWidth;c.height=innerHeight;c.style.cssText='position:fixed;left:0;top:0;pointer-events:none;z-index:99';document.body.appendChild(c);const g=c.getContext('2d');const P=[];for(let i=0;i<70;i++)P.push({x:innerWidth/2,y:innerHeight/2,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,r:5+Math.random()*6,h:Math.random()*360,a:1});let f=0;(function t(){g.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.5;p.a-=.012;g.globalAlpha=Math.max(p.a,0);g.fillStyle=`hsl(${p.h},85%,55%)`;g.fillRect(p.x,p.y,p.r,p.r)});if(++f<90)requestAnimationFrame(t);else c.remove()})()}
+
+/* ===== ASSESSMENT ===== */
+let RES=[],mis=0,hnt=0,curLevel='';
+const LVL={low:'Низкий уровень',mid1:'Уровень ниже среднего',mid2:'Средний уровень'};
+const PTS=[100,80,60,40,40];
+function rec(name,m,h){const tutor=(m==='tutor');const pts=tutor?100:PTS[Math.min(4,(m||0)+(h||0))];RES=RES.filter(r=>r.name!==name);RES.push({name,pts,tutor,m:tutor?0:m,h:tutor?0:h})}
+function grade(p){return p>=95?'A':p>=90?'A−':p>=85?'B+':p>=80?'B':p>=75?'B−':p>=70?'C+':p>=65?'C':p>=60?'C−':p>=55?'D+':p>=50?'D':'F'}
+function avg(){return RES.length?Math.round(RES.reduce((s,r)=>s+r.pts,0)/RES.length):0}
+function showResults(next){const a=avg(),zach=a>=50;
+const msg=a>=80?'Ты справился отлично!':a>=50?'Хорошо получилось! Ты молодец!':'Ты старался! Давай попробуем ещё раз — получится лучше!';
+app.innerHTML=`<div class="card"><div class="emoji">🏆</div><h2 style="text-align:center">${msg}</h2>
+<p class="stars">${'⭐'.repeat(Math.max(1,Math.round(a/20)))}</p>
+<p style="text-align:center;font-size:44px;margin:4px"><b>${a} баллов</b></p>
+<p style="text-align:center;font-size:26px">Оценка: <b>${grade(a)}</b> · ${zach?'<span class="good">зачтено ✅</span>':'<span class="try">ещё потренируемся</span>'}</p>
+<div class="row">${rb(msg+' У тебя '+a+' баллов.')}<button class="ok" onclick="${next}">Играть ещё</button><button class="alt" onclick="home()">В меню</button></div></div>
+<div class="card" id="rep"><h2>📋 Лист оценивания (для педагога)</h2>
+<div class="row"><label>ФИО: <input type="text" id="fio" style="width:260px"></label><label>Дата: <input type="text" id="dt" style="width:150px" value="${new Date().toLocaleDateString('ru-RU')}"></label></div>
+<p><b>${LVL[curLevel]||''}</b> · Тема 10. Газовые законы</p>
+<table id="rt"><tr><th>№</th><th>Задание</th><th>Ошибки / подсказки</th><th>Баллы</th></tr>
+${RES.map((r,i)=>`<tr><td>${i+1}</td><td style="text-align:left">${r.name}</td><td>${r.tutor?'оценивает педагог':r.m+' / '+r.h}</td><td>${r.tutor?`<select onchange="RES[${i}].pts=+this.value;updRes()" style="font-size:18px">${[100,80,60,40,0].map(v=>`<option ${v===r.pts?'selected':''}>${v}</option>`).join('')}</select>`:r.pts}</td></tr>`).join('')}
+<tr><th colspan="3" style="text-align:right">Средний балл</th><th id="tot">${a}</th></tr></table>
+<p id="gr2" style="font-size:22px"><b>Оценка: ${grade(a)} · ${zach?'зачтено':'не зачтено'}</b></p>
+<p class="small">Баллы за задание: без ошибок и подсказок — 100; одна ошибка или подсказка — 80; две — 60; три и больше — 40; не выполнено — 0. Задания-действия (опыты, лаборатория) оценивает педагог или тьютор по уровню помощи. Шкала: A 95–100, A− 90–94, B+ 85–89, B 80–84, B− 75–79, C+ 70–74, C 65–69, C− 60–64, D+ 55–59, D 50–54, F 0–49. Зачёт — от 50 баллов.</p>
+<div class="row"><button class="soft" onclick="window.print()">🖨️ Печать / PDF</button></div></div>`;
+say(msg+' У тебя '+a+' баллов.');confetti()}
+function updRes(){const a=avg();$('tot').textContent=a;$('gr2').innerHTML='<b>Оценка: '+grade(a)+' · '+(a>=50?'зачтено':'не зачтено')+'</b>'}
+function done(next){showResults(next)}
+
+
+/* ===== МАТЕМАТИКА: ИРРАЦИОНАЛЬНЫЕ НЕРАВЕНСТВА, УРОВЕНЬ А ===== */
+const END='Весы всегда показывают правильно! Ты мастер сравнения!';
+const STORY=['Мастер весов вернулся! Теперь весы бывают неровными.','Если слева тяжелее — весы наклоняются влево. Это значит: больше.','Помоги весам: сравни корни, найди подходящие числа и проверь ответ.','Начнём?'];
+LVL.n='Математика. Иррациональные неравенства, уровень А';
+const LESSONS={n:[
+{e:'⚖️',t:'Больше и меньше',x:'Если на весах слева тяжелее, весы наклоняются влево. Значит слева больше. Знак больше, как клювик: он открыт к большему числу.'},
+{e:'√',t:'Корень',x:'Корень из девяти равен трём. Корень из четырёх равен двум. Чем больше число под корнем, тем больше корень.'},
+{e:'📏',t:'Числовая прямая',x:'Числа стоят на прямой по порядку. Корень из икс меньше двух — значит икс меньше четырёх. Подходят числа 0, 1, 2, 3.'},
+{e:'🚫',t:'Минус нельзя',x:'Под корнем не бывает отрицательных чисел. Плиток не может быть меньше нуля.'},
+{e:'✅',t:'Проверка',x:'Подставь число. Если неравенство верное — число подходит. Если неверное — не подходит.'}]};
+function glossary(){const all=[['Больше >','слева тяжелее'],['Меньше <','слева легче'],['Неравенство','весы не ровные'],['Корень √','сторона квадрата из плиток'],['Подходит','неравенство верное']];
+app.innerHTML='<div class="card"><h2>📖 Словарик</h2><table>'+all.map(a=>`<tr><td style="font-size:26px"><b>${a[0]}</b></td><td style="font-size:22px">${a[1]}</td><td>${rb(a[0]+'. '+a[1])}</td></tr>`).join('')+'</table><div class="row"><button class="alt" onclick="home()">В меню</button></div></div>'}
+function startN(){RES=[];curLevel='n';mis=0;hnt=0;stepWeigh()}
+const grid=(n,c)=>{let s='<div style="display:inline-grid;grid-template-columns:repeat('+n+',26px);gap:3px;margin:4px">';for(let i=0;i<n*n;i++)s+='<div style="width:26px;height:26px;background:'+(c||'#42a5f5')+';border-radius:4px"></div>';return s+'</div>'};
+/* общий выбор из двух */
+function mkChoose(list,next,title){let qi=0;
+function ask(){mis=0;hnt=0;const x=list[qi];const o=shuffle(x.a.map((t,i)=>({t,i})));
+app.innerHTML=`<div class="card"><h2 style="text-align:center">${title}</h2><div class="row" style="font-size:30px">${x.pic||''}</div><h2 style="text-align:center">${x.q}</h2><div class="row">${rb(x.q+' '+x.a.map(t=>t.replace(/<[^>]+>/g,' ')).join(' или '))}</div><div class="msg" id="m"></div>
+<div class="row">${o.map(v=>`<button class="alt" style="width:45%;min-height:120px;font-size:36px" onclick="ciPick(${v.i===x.c},this)">${v.t}</button>`).join('')}</div><div class="row"><button class="soft" onclick="hnt++;$('hh').style.display='block';sayNow('${x.h}')">💡 Подсказка</button></div><div class="hint" id="hh" style="display:none">${x.h}</div></div>`;say(x.q)}
+window.ciPick=(ok,b)=>{if(ok){rec(list[qi].name,mis,hnt);$('m').innerHTML='<span class="good">'+rp()+' ⭐</span>';say('Правильно!');confetti();beep(700);qi++;setTimeout(()=>qi>=list.length?next():ask(),1200)}else{mis++;$('m').innerHTML='<span class="try">Попробуй ещё раз.</span>';say('Попробуй ещё раз');b.style.opacity=.35;beep(250)}};ask()}
+
+/* 1. Какая сторона тяжелее */
+const WQ=[{l:'√9',r:'2',c:'l',h:'√9 = 3, а 3 больше 2.'},{l:'√4',r:'3',c:'r',h:'√4 = 2, а 2 меньше 3.'},{l:'√16',r:'3',c:'l',h:'√16 = 4, а 4 больше 3.'}];let wi=0;
+function stepWeigh(){wi=0;weigh()}
+function weigh(){const t=WQ[wi];mis=0;hnt=0;let fin=false,cur=0,target=0;
+app.innerHTML=`<div class="card"><h2 style="text-align:center">Куда наклонятся весы?</h2><div class="row">${rb('Где тяжелее? Нажми на сторону, которая тяжелее: '+t.l.replace('√','корень из ')+' или '+t.r)}</div><div class="msg" id="m">Нажми на тяжёлую сторону</div>
+<canvas id="cv" width="700" height="320" style="width:100%;border:3px solid var(--blue);border-radius:12px;background:#fff"></canvas><div class="row"><button class="alt" style="font-size:40px;min-width:200px" onclick="wPick('l')">${t.l}</button><button class="alt" style="font-size:40px;min-width:200px" onclick="wPick('r')">${t.r}</button></div><div class="row"><button class="soft" onclick="hnt++;$('hh').style.display='block';sayNow('${t.h}')">💡 Подсказка</button></div><div class="hint" id="hh" style="display:none">${t.h}</div></div>`;
+const cv=$('cv'),g=cv.getContext('2d');
+function draw(){cur+=(target-cur)*.12;g.clearRect(0,0,700,320);const a=cur*.22;g.save();g.translate(350,130);g.rotate(a);g.strokeStyle='#546e7a';g.lineWidth=10;g.beginPath();g.moveTo(-250,0);g.lineTo(250,0);g.stroke();
+[[-250,t.l],[250,t.r]].forEach(p=>{g.save();g.translate(p[0],0);g.rotate(-a);g.fillStyle='#fff3e0';g.strokeStyle='#e65100';g.lineWidth=4;g.fillRect(-70,40,140,70);g.strokeRect(-70,40,140,70);g.fillStyle='#1f2d3d';g.font='bold 40px sans-serif';g.textAlign='center';g.fillText(p[1],0,92);g.restore()});g.restore();
+g.fillStyle='#546e7a';g.beginPath();g.moveTo(350,130);g.lineTo(300,310);g.lineTo(400,310);g.fill();if(cv.isConnected)requestAnimationFrame(draw)}draw();say('Где тяжелее? Нажми на сторону, которая тяжелее.');
+window.wPick=s=>{if(fin)return;if(s===t.c){fin=true;target=s==='l'?-1:1;rec('Сравни: '+t.l+' и '+t.r,mis,hnt);$('m').innerHTML='<span class="good">Верно! Весы наклонились ⭐</span>';say('Верно! Весы наклонились.');confetti();beep(700);wi++;setTimeout(()=>wi>=WQ.length?stepLine():weigh(),2000)}else{mis++;$('m').innerHTML='<span class="try">Попробуй ещё раз.</span>';say('Попробуй ещё раз');beep(250)}}}
+/* 2. Числовая прямая */
+const LQ=[{t:'√x < 2',ok:[0,1,2,3],max:6,h:'Корень из 4 равен 2. Нам нужны числа МЕНЬШЕ 4.',s:'Отметь числа x, для которых корень из икс МЕНЬШЕ двух.'},{t:'√x > 3',ok:[10,11,12],max:12,h:'Корень из 9 равен 3. Нам нужны числа БОЛЬШЕ 9.',s:'Отметь числа x, для которых корень из икс БОЛЬШЕ трёх.'}];let li=0;
+function stepLine(){li=0;line()}
+function line(){const q=LQ[li];mis=0;hnt=0;const sel={};const N=q.max;
+app.innerHTML=`<div class="card"><h2 style="text-align:center">Отметь числа: ${q.t}</h2><div class="row">${rb(q.s)}</div><div class="msg" id="m">Нажимай на числа. Потом «Готово»</div>
+<div class="row" id="nl">${Array.from({length:N+1},(_,i)=>`<button class="alt" id="n${i}" style="font-size:32px;min-width:64px;min-height:64px" onclick="lnT(${i})">${i}</button>`).join('')}</div>
+<div class="row"><button class="ok" onclick="lnDone()">✅ Готово</button><button class="soft" onclick="hnt++;$('hh').style.display='block';sayNow('${q.h}')">💡 Подсказка</button></div><div class="hint" id="hh" style="display:none">${q.h}</div></div>`;say(q.s);
+window.lnT=i=>{sel[i]=!sel[i];$('n'+i).style.background=sel[i]?'#a5d6a7':'';$('n'+i).style.outline=sel[i]?'4px solid #2e7d32':'';beep(400,.05)};
+window.lnDone=()=>{const got=Object.keys(sel).filter(k=>sel[k]).map(Number).sort((a,b)=>a-b);const ok=got.length===q.ok.length&&got.every((v,i)=>v===q.ok[i]);
+if(ok){rec('Числовая прямая: '+q.t,mis,hnt);$('m').innerHTML='<span class="good">Все числа верные! ⭐</span>';say('Все числа верные! Молодец!');confetti();beep(800,.3);li++;setTimeout(()=>li>=LQ.length?stepNeg():line(),2000)}else{mis++;$('m').innerHTML='<span class="try">Почти. Посмотри подсказку и попробуй ещё раз.</span>';say('Почти. Попробуй ещё раз');beep(250)}}}
+/* 3. Минус нельзя */
+function stepNeg(){mkChoose([
+{q:'Можно ли взять корень из −4? (плиток меньше нуля)',pic:'√(−4) = ?',a:['❌ Нельзя','✅ Можно'],c:0,h:'Плиток не бывает меньше нуля.',name:'Под корнем нет минуса'},
+{q:'Можно ли взять корень из 0?',pic:'√0 = 0',a:['✅ Можно','❌ Нельзя'],c:0,h:'Ноль плиток — можно: корень равен 0.',name:'Корень из нуля'}],stepCheck,'Минус под корнем')}
+/* 4. Проверь число */
+function stepCheck(){mkChoose([
+{q:'Неравенство √x < 2. Подходит x = 1?',pic:'√1 = 1 &nbsp;&lt;&nbsp; 2',a:['✅ Да','❌ Нет'],c:0,h:'Корень из 1 равен 1. 1 меньше 2.',name:'Проверка: x = 1'},
+{q:'Неравенство √x < 2. Подходит x = 9?',pic:'√9 = 3 &nbsp;≮&nbsp; 2',a:['✅ Да','❌ Нет'],c:1,h:'Корень из 9 равен 3. 3 не меньше 2.',name:'Проверка: x = 9'},
+{q:'Неравенство √x > 3. Подходит x = 16?',pic:'√16 = 4 &nbsp;&gt;&nbsp; 3',a:['✅ Да','❌ Нет'],c:0,h:'Корень из 16 равен 4. 4 больше 3.',name:'Проверка: x = 16'}],()=>showResults("lesson('n','startN()')"),'Проверь число')}
+function home(){const txt=STORY.join(' ');
+app.innerHTML=`<div class="card"><div class="emoji">⚖️📏</div><h2 style="text-align:center">Весы наклоняются</h2>${STORY.map(p=>'<p style="text-align:center;font-size:28px">'+p+'</p>').join('')}
+<div class="row">${rb(txt)}</div><div class="row"><button class="big ok" onclick="lesson('n','startN()')">⚖️ Начать!</button></div></div>`;say(txt)}
+
+home();
+</script></body></html>
